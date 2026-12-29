@@ -1,8 +1,7 @@
 .env
-.env.local
-.gmail-token.json
-.gmail-token.json.tmp
-.gmail-sent.json
-.gmail-sent.json.tmp
+.env.*
+!.env.example
 node_modules/
 .vercel/
+.gmail-token.json*
+.gmail-sent.json*

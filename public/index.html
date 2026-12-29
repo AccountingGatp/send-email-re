@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statement Request | GATP</title>
+<style>
+:root{--background:#f5f6f2;--surface:#fff;--sidebar:#203e37;--primary:#284b43;--primary-hover:#31584c;--accent:#52806c;--sage-light:#edf4ed;--text:#23322f;--muted:#53645a;--border:#e4e9e3;--success-bg:#eaf4ea;--success-text:#367049;--warning-bg:#fff4e2;--warning-text:#754b19;--error-bg:#fff2eb;--error-text:#a5532a}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}header{background:var(--sidebar);color:white;padding:21px max(24px,calc((100% - 920px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}header strong{font:700 26px/1 Georgia,serif;letter-spacing:.7px}header span{font-size:12px;color:#c6d9cf}main{max-width:920px;margin:0 auto;padding:36px 24px 50px}h1{font:normal clamp(30px,4vw,42px)/1.15 Georgia,serif;margin:0 0 8px}p{margin:0}.muted{color:var(--muted)}.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:27px;margin-top:20px}.connection{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px}.connection div{min-width:0;overflow-wrap:anywhere}.connection strong{font-size:14px}.connection p{font-size:13px;margin-top:3px}.field{display:grid;gap:7px;margin-bottom:19px}.field label{font-size:13px;font-weight:650}.field input,.field textarea{width:100%;min-width:0;border:1px solid #d7e1d8;background:#fff;border-radius:6px;color:var(--text);padding:11px 13px;font:inherit}.field textarea{min-height:195px;line-height:1.65;resize:vertical}.field input[type=month]{min-height:45px}.period{width:240px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row.spread{justify-content:space-between}.button{font:600 14px/1.25 Inter,"Segoe UI",Arial,sans-serif;color:var(--primary);border:1px solid #dce5dd;border-radius:6px;background:#fff;min-height:43px;padding:10px 16px;cursor:pointer}.button.primary{background:var(--primary);color:white;border-color:var(--primary)}.button:hover:not(:disabled){background:var(--sage-light)}.button.primary:hover:not(:disabled){background:var(--primary-hover)}.button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ab69f;outline-offset:2px}.alert{padding:12px 14px;border-radius:6px;margin-top:18px;background:var(--sage-light);color:var(--primary);overflow-wrap:anywhere}.alert.success{background:var(--success-bg);color:var(--success-text)}.alert.error{background:var(--error-bg);color:var(--error-text)}[hidden]{display:none!important}.foot{padding-top:17px;border-top:1px solid var(--border)}.small{font-size:12px}.icon{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:5px}@media(max-width:560px){header{padding:18px 19px}main{padding:24px 15px 35px}.card{padding:19px}.connection{align-items:flex-start;flex-direction:column}.period{width:100%}.foot .primary{width:100%}.row.spread{align-items:stretch}.field textarea{min-height:210px}}
+</style>
+</head>
+<body>
+<header><strong>GATP</strong><span>Solutions · Accounting tools</span></header>
+<main>
+<h1>Monthly statement request</h1><p class="muted">Send an individual statement request directly through Gmail.</p>
+<section class="card connection" aria-label="Gmail connection">
+<div><strong>Gmail connection</strong><p class="muted" id="connection" role="status">Checking Gmail connection…</p></div>
+<div class="row"><button type="button" class="button" id="connect" disabled>Connect Gmail</button><button type="button" class="button" id="logout" hidden>Sign out</button></div>
+</section>
+<form class="card" id="compose" novalidate>
+<div class="field period"><label for="period">Statement month</label><input id="period" type="month"></div>
+<div class="field"><label for="recipient">To</label><input id="recipient" type="text" inputmode="email" autocomplete="email" value="avtar.s@gatpsolutions.com" placeholder="Recipient email address"></div>
+<div class="field"><label for="subject">Subject</label><input id="subject" type="text"></div>
+<div class="field"><label for="body">Message</label><textarea id="body" rows="8"></textarea></div>
+<div class="row spread foot"><button type="button" class="button" id="reset">Restore monthly message</button><button type="submit" id="send" class="button primary" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>Send Email</button></div>
+<div role="status" class="alert" id="message" hidden></div>
+</form>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let connected=false,busy=false;
+const now=new Date();now.setDate(1);now.setMonth(now.getMonth()-1);$("period").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+function restore(){const p=$("period").value;if(!/^\d{4}-\d{2}$/.test(p))return;const [y,m]=p.split("-").map(Number),label=new Date(y,m-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});$("subject").value=label+" Statement Request";$("body").value="Hi,\n\nCould you please provide the statement for "+label+"?\n\nThank you,\nAccounting Team"}
+function show(text,type=""){const n=$("message");n.textContent=text;n.className="alert "+type;n.hidden=false}
+async function api(path,data){const r=await fetch(path,data===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error||"Request failed.");e.status=r.status;throw e}return j}
+function sendState(){const b=$("send");b.disabled=!connected||busy;b.textContent=busy?"Sending…":"Send Email"}
+async function status(){try{const s=await api("/api/status");connected=s.connected;$("connect").disabled=!s.configured;$("connect").hidden=connected;$("logout").hidden=!connected;$("connection").textContent=connected?"Connected as "+s.sender:s.configured?"Connect "+(s.expectedSender||"your Google account")+" once to send emails.":"Gmail credentials are not configured in Vercel."}catch(e){connected=false;$("connection").textContent="Unable to connect to the application backend.";$("connect").disabled=true}sendState()}
+$("connect").addEventListener("click",async()=>{try{$("connect").disabled=true;const r=await api("/api/auth/login",{});window.location.assign(r.url)}catch(e){show(e.message,"error");$("connect").disabled=false}});
+$("logout").addEventListener("click",async()=>{try{await api("/api/auth/logout",{});await status();show("Signed out.")}catch(e){show(e.message,"error")}});
+$("compose").addEventListener("submit",async e=>{e.preventDefault();if(!connected||busy)return;busy=true;sendState();$("message").hidden=true;try{const to=$("recipient").value.trim();const r=await api("/api/send",{to,subject:$("subject").value,body:$("body").value});if(!r.sent||!r.id)throw Error("Gmail did not confirm delivery to its sending service. Check Sent before retrying.");show("Email sent to "+to+".","success")}catch(e){show(e.message,"error");if(e.status===401){connected=false;$("connect").hidden=false;$("connect").disabled=false;$("logout").hidden=false;$("connection").textContent="Gmail authorization expired. Reconnect Gmail."}}finally{busy=false;sendState()}});
+$("period").addEventListener("change",restore);$("reset").addEventListener("click",restore);restore();status();
+const auth=new URLSearchParams(location.search).get("auth");
+if(auth){const messages={success:"Gmail connected.",cancel:"Authorization cancelled.",invalid:"Authorization expired. Try connecting again.",wrong:"Select the configured Gmail sender account.",token:"Google did not return a refresh token. Connect and grant consent again.",config:"Configure the required Vercel variables.",failed:"Gmail authorization failed. Check Google Cloud consent, credentials and callback URL."};show(messages[auth]||"Authorization finished.",auth==="success"?"success":"error");history.replaceState(null,"",location.pathname)}
+</script>
+</body></html>

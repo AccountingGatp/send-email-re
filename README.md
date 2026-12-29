@@ -1,52 +1,27 @@
-# GATP Monthly Statement Requests
+# GATP — Individual Gmail sender (no database)
 
-Production app: [https://send-email-re.vercel.app](https://send-email-re.vercel.app)
+Vercel-ready replacement for the earlier database-backed statement tool. The single page has an editable To field, previous statement month, subject and message. The default recipient is avtar.s@gatpsolutions.com. No recipient list or settings page; no separate confirmation, duplicate checks or email-history database. Every successful click sends one email. The button is disabled while its request is in progress, but repeat clicks after success send again.
 
-The static GATP interface is served by Vercel. Its serverless API functions use Google OAuth and the Gmail API; OAuth credentials and email content are never placed in frontend code. Team access is restricted to Google accounts listed in `GATP_ALLOWED_EMAILS`.
+## Deploy on the existing Vercel project
 
-## Vercel setup
+1. Back up the existing Git repository. Replace the old application source with the contents of this ZIP (old api/, lib/, scripts/, test/, root index.html, package.json, package-lock.json and vercel.json should not remain alongside this replacement). The new static HTML lives in public/index.html. Keep your repository's .git directory; never copy or commit actual credentials.
+2. In Vercel Project Settings → General/Build and Deployment, use the Other framework preset (no framework), default install, no custom build command, and output directory public. This project has no dependencies. If your old Vercel dashboard overrides have been set, clear conflicting scripts/output directories.
+3. In Vercel Settings → Environment Variables, set these in Production:
+   - APP_BASE_URL = https://send-email-re.vercel.app
+   - GMAIL_CLIENT_ID = existing Google OAuth Web client ID
+   - GMAIL_CLIENT_SECRET = existing Google OAuth client secret
+   - APP_SESSION_SECRET = a random private secret at least 32 characters (generate using command below)
+   - GMAIL_SENDER_EMAIL = optional, set to the accounting mailbox if only that mailbox may be authorized. Leave absent to let each individual authorize and send from their own Gmail account.
+4. In Google Cloud Console, enable Gmail API and ensure the OAuth Web client has the exact redirect URI https://send-email-re.vercel.app/api/auth/callback and the JavaScript origin https://send-email-re.vercel.app. Add test users if your consent screen is in Testing mode. Keep your existing permanent URL.
+5. Push to main, redeploy, open https://send-email-re.vercel.app/ and click Connect Gmail. Authorize the account that will send mail. The session lasts up to 14 days, subject to Google's token availability. Each browser session is independent. The app does not require GMAIL_REFRESH_TOKEN, PostgreSQL, DATABASE_URL, POSTGRES_URL, TOKEN_ENCRYPTION_KEY, or GATP_ALLOWED_EMAILS.
+6. Configure secrets directly in Vercel, not in Git. Generate APP_SESSION_SECRET in PowerShell:
 
-1. Import this project into Vercel and connect a Neon Postgres database. Set `DATABASE_URL` (or `POSTGRES_URL`) in the Vercel project environment variables.
-2. Set the following Vercel environment variables for Production (and Preview if previews will be used):
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-   | Variable | Value |
-   | --- | --- |
-   | `GMAIL_CLIENT_ID` | Google OAuth 2.0 Web application client ID |
-   | `GMAIL_CLIENT_SECRET` | The matching Google OAuth client secret |
-   | `GMAIL_SENDER_EMAIL` | Exact mailbox that sends the statement requests |
-   | `GATP_ALLOWED_EMAILS` | Comma-separated, exact Google account email addresses for authorized team members |
-   | `DATABASE_URL` | Neon Postgres connection string |
-   | `TOKEN_ENCRYPTION_KEY` | Base64 encoding of a randomly generated 32-byte key |
-   | `APP_SESSION_SECRET` | A randomly generated secret used to hash session and OAuth state tokens |
-   | `APP_BASE_URL` | `https://send-email-re.vercel.app` |
-   | `GMAIL_REFRESH_TOKEN` | Optional existing refresh token; preferably connect Gmail in the app instead |
+## What changed
 
-   Generate the two random values locally with Node.js:
-
-   ```sh
-   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
-   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-   ```
-
-   Use the base64 output for `TOKEN_ENCRYPTION_KEY`; use the hex output for `APP_SESSION_SECRET`. Keep all values private and do not commit them.
-
-3. In Google Cloud Console, enable the Gmail API and configure the OAuth consent screen for your organization and team. Add the sender and team accounts as appropriate test users if the application is in Testing mode. External Testing refresh tokens can expire after seven days.
-4. In the Google OAuth client, add this exact authorized redirect URI:
-
-   `https://send-email-re.vercel.app/api/auth/callback`
-
-5. Deploy. Visit the production URL, sign in with an address from `GATP_ALLOWED_EMAILS`, then choose **Connect Gmail** and authorize the exact `GMAIL_SENDER_EMAIL` mailbox. The OAuth flow requests send-only Gmail access; the sender's refresh token is encrypted using `TOKEN_ENCRYPTION_KEY` and stored in Neon.
-
-The API creates its tables on first use: OAuth state, hashed login sessions, encrypted Gmail credentials, and the persistent send ledger. Do not change or lose `TOKEN_ENCRYPTION_KEY` after connecting Gmail; existing encrypted credentials cannot be decrypted without the same key. Set a strong `APP_SESSION_SECRET` and keep it stable to avoid invalidating active sessions and state records.
-
-To carry forward data from the earlier local version, first provide the production environment values to a trusted local shell (for example, `vercel env pull .env.local`), then run `node --env-file=.env.local scripts/import-local-data.js` from this folder. The script imports only matching-sender sent/uncertain ledger records and encrypts a matching local Gmail refresh token before storing it in Neon. It does not print credentials or alter the local JSON files. You can instead reconnect Gmail after deployment; importing the ledger is recommended to preserve duplicate protection for prior months.
-
-## Monthly process
-
-- The previous month is selected automatically. Configure recipients and templates in **Email settings**.
-- Review each draft and use **Send Email**. Gmail sends directly through the Gmail API.
-- The database uniquely reserves each statement month/entity before sending. Confirmed Gmail sends are stored persistently and duplicate sends are blocked across Vercel instances.
-- A send timeout or uncertain Gmail response leaves an attempted record to prevent an unsafe retry. Check the sender's Gmail Sent folder before resolving the record in the database.
-- The calendar reminder is optional; the application does not send unattended monthly emails.
-
-The UI's settings, drafts, and manual sent markers remain in browser storage. OAuth credentials and Gmail send history are server-side only. A successful Gmail API response means Gmail accepted the message, not that it reached a recipient's inbox.
+- No database, recipient allowlist, monthly sent ledger, settings page, or confirmation popup.
+- One Google sign-in is necessary to authorize sending. Each user sends using their own authorized Gmail account by default. If GMAIL_SENDER_EMAIL is configured, only that account can connect.
+- An encrypted, HttpOnly, Secure browser cookie retains the OAuth refresh token for up to 14 days; no server-side storage or shared tokens. Signing out clears the local session. Google may revoke or expire tokens earlier; reconnect when requested. If security is a concern, revoke the OAuth app from the Google account as well.
+- Basic message and address checks prevent malformed messages, and requests must come from the same production origin. Email delivery to the recipient's inbox cannot be guaranteed, only acceptance by Gmail.
+- Test with your own address first. Do not send twice unless you intend to repeat the email. If a network error occurs, check Gmail Sent before retrying.
