@@ -1,40 +1,52 @@
-# GATP Monthly Statement Requests — Gmail integration
+# GATP Monthly Statement Requests
 
-The original lightweight Forest & Sage HTML frontend now sends directly from your Gmail account through a dependency-free local Node.js server. The server is restricted to this computer. No secrets are embedded in HTML.
+Production app: [https://send-email-re.vercel.app](https://send-email-re.vercel.app)
 
-## Setup (one time)
+The static GATP interface is served by Vercel. Its serverless API functions use Google OAuth and the Gmail API; OAuth credentials and email content are never placed in frontend code. Team access is restricted to Google accounts listed in `GATP_ALLOWED_EMAILS`.
 
-1. Install Node.js 22 or later. Extract the ZIP into a private folder and open it in VS Code.
-2. In Google Cloud Console, enable the **Gmail API** for the OAuth project.
-3. Set up the OAuth consent screen. If the app is in external Testing mode, add your sender account as a test user. Use an appropriate internal/production configuration for ongoing use; Google may expire external testing refresh tokens after seven days.
-4. Use an OAuth 2.0 **Web application** client. Add this exact authorized redirect URI:
-   `http://127.0.0.1:8787/oauth/callback`
-5. Open `.env` locally, and enter your Client ID, Client Secret, and the exact sender mailbox address. No quotes are needed for ordinary values. Leave GMAIL_REFRESH_TOKEN blank unless you already have a token issued to that client that grants gmail.send and OpenID email access. Do not use an API key instead of OAuth credentials.
-6. From the folder's terminal run:
+## Vercel setup
+
+1. Import this project into Vercel and connect a Neon Postgres database. Set `DATABASE_URL` (or `POSTGRES_URL`) in the Vercel project environment variables.
+2. Set the following Vercel environment variables for Production (and Preview if previews will be used):
+
+   | Variable | Value |
+   | --- | --- |
+   | `GMAIL_CLIENT_ID` | Google OAuth 2.0 Web application client ID |
+   | `GMAIL_CLIENT_SECRET` | The matching Google OAuth client secret |
+   | `GMAIL_SENDER_EMAIL` | Exact mailbox that sends the statement requests |
+   | `GATP_ALLOWED_EMAILS` | Comma-separated, exact Google account email addresses for authorized team members |
+   | `DATABASE_URL` | Neon Postgres connection string |
+   | `TOKEN_ENCRYPTION_KEY` | Base64 encoding of a randomly generated 32-byte key |
+   | `APP_SESSION_SECRET` | A randomly generated secret used to hash session and OAuth state tokens |
+   | `APP_BASE_URL` | `https://send-email-re.vercel.app` |
+   | `GMAIL_REFRESH_TOKEN` | Optional existing refresh token; preferably connect Gmail in the app instead |
+
+   Generate the two random values locally with Node.js:
 
    ```sh
-   node --env-file=.env server.js
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
    ```
 
-7. Open **http://127.0.0.1:8787** (not the HTML file or VS Code Live Server). Click **Connect Gmail**, select the configured sender account, and authorize permission to send email and verify the account email address. The local server saves the refresh token to `.gmail-token.json` for future sessions. If a previously supplied token doesn't include the required scopes, reconnect.
-8. Configure the two recipients and templates in **Email settings**. Browser storage is tied to the local server URL; if you used the earlier standalone file, re-enter your settings there.
+   Use the base64 output for `TOKEN_ENCRYPTION_KEY`; use the hex output for `APP_SESSION_SECRET`. Keep all values private and do not commit them.
+
+3. In Google Cloud Console, enable the Gmail API and configure the OAuth consent screen for your organization and team. Add the sender and team accounts as appropriate test users if the application is in Testing mode. External Testing refresh tokens can expire after seven days.
+4. In the Google OAuth client, add this exact authorized redirect URI:
+
+   `https://send-email-re.vercel.app/api/auth/callback`
+
+5. Deploy. Visit the production URL, sign in with an address from `GATP_ALLOWED_EMAILS`, then choose **Connect Gmail** and authorize the exact `GMAIL_SENDER_EMAIL` mailbox. The OAuth flow requests send-only Gmail access; the sender's refresh token is encrypted using `TOKEN_ENCRYPTION_KEY` and stored in Neon.
+
+The API creates its tables on first use: OAuth state, hashed login sessions, encrypted Gmail credentials, and the persistent send ledger. Do not change or lose `TOKEN_ENCRYPTION_KEY` after connecting Gmail; existing encrypted credentials cannot be decrypted without the same key. Set a strong `APP_SESSION_SECRET` and keep it stable to avoid invalidating active sessions and state records.
+
+To carry forward data from the earlier local version, first provide the production environment values to a trusted local shell (for example, `vercel env pull .env.local`), then run `node --env-file=.env.local scripts/import-local-data.js` from this folder. The script imports only matching-sender sent/uncertain ledger records and encrypts a matching local Gmail refresh token before storing it in Neon. It does not print credentials or alter the local JSON files. You can instead reconnect Gmail after deployment; importing the ledger is recommended to preserve duplicate protection for prior months.
 
 ## Monthly process
 
-- Open the local app. The prior month is selected automatically.
-- Review recipients and draft. Click **Send Email** and confirm. Gmail sends the message directly; no draft window opens.
-- A successful Gmail API response marks the email as sent and stores its message ID in the local send ledger. The same sender, month and entity cannot be sent twice by this server. A manual sent marker is also available for emails sent outside the tool.
-- API success confirms Gmail accepted the message for sending, not recipient inbox placement or guaranteed delivery.
-- Calendar reminder is optional; this is an on-click tool, not unattended monthly sending.
+- The previous month is selected automatically. Configure recipients and templates in **Email settings**.
+- Review each draft and use **Send Email**. Gmail sends directly through the Gmail API.
+- The database uniquely reserves each statement month/entity before sending. Confirmed Gmail sends are stored persistently and duplicate sends are blocked across Vercel instances.
+- A send timeout or uncertain Gmail response leaves an attempted record to prevent an unsafe retry. Check the sender's Gmail Sent folder before resolving the record in the database.
+- The calendar reminder is optional; the application does not send unattended monthly emails.
 
-## Security and troubleshooting
-
-- Keep `.env`, `.gmail-token.json` and `.gmail-sent.json` private. The provided `.gitignore` excludes them. Do not upload populated credentials to GitHub or share them in chat.
-- Only run on your workstation with the default loopback address. This is not a production multi-user server.
-- If credentials or sender change, restart the Node server and reconnect. If Gmail authorization expires, reconnect. If your Google Workspace administrator blocks the app or Gmail API, ask your admin.
-- If a send times out or Gmail does not confirm it, check the configured account's Gmail Sent folder before trying again. The local ledger intentionally blocks automatic retries of uncertain requests to avoid duplicates. With the server stopped, back up the ledger and remove only the matching `attempted` entry from `.gmail-sent.json` after you have verified no email was sent. If it was sent, mark it sent manually and keep the ledger entry as a duplicate guard.
-- To disconnect, revoke access in your Google Account and remove the local token file (and any optional refresh token from .env). Restart the server.
-- The token is stored locally, not encrypted; protect the folder and restrict computer access.
-- For first use, test with your own email address (and a separate test statement month) before sending to actual clients.
-
-Official references: https://developers.google.com/identity/protocols/oauth2/web-server and https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send
+The UI's settings, drafts, and manual sent markers remain in browser storage. OAuth credentials and Gmail send history are server-side only. A successful Gmail API response means Gmail accepted the message, not that it reached a recipient's inbox.
