@@ -2,43 +2,115 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Statement Request | GATP</title>
+<title>Monthly Statement Requests | GATP</title>
 <style>
 :root{--background:#f5f6f2;--surface:#fff;--sidebar:#203e37;--primary:#284b43;--primary-hover:#31584c;--accent:#52806c;--sage-light:#edf4ed;--text:#23322f;--muted:#53645a;--border:#e4e9e3;--success-bg:#eaf4ea;--success-text:#367049;--warning-bg:#fff4e2;--warning-text:#754b19;--error-bg:#fff2eb;--error-text:#a5532a}
-*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}header{background:var(--sidebar);color:white;padding:21px max(24px,calc((100% - 920px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}header strong{font:700 26px/1 Georgia,serif;letter-spacing:.7px}header span{font-size:12px;color:#c6d9cf}main{max-width:920px;margin:0 auto;padding:36px 24px 50px}h1{font:normal clamp(30px,4vw,42px)/1.15 Georgia,serif;margin:0 0 8px}p{margin:0}.muted{color:var(--muted)}.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:27px;margin-top:20px}.connection{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px}.connection div{min-width:0;overflow-wrap:anywhere}.connection strong{font-size:14px}.connection p{font-size:13px;margin-top:3px}.field{display:grid;gap:7px;margin-bottom:19px}.field label{font-size:13px;font-weight:650}.field input,.field textarea{width:100%;min-width:0;border:1px solid #d7e1d8;background:#fff;border-radius:6px;color:var(--text);padding:11px 13px;font:inherit}.field textarea{min-height:195px;line-height:1.65;resize:vertical}.field input[type=month]{min-height:45px}.period{width:240px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row.spread{justify-content:space-between}.button{font:600 14px/1.25 Inter,"Segoe UI",Arial,sans-serif;color:var(--primary);border:1px solid #dce5dd;border-radius:6px;background:#fff;min-height:43px;padding:10px 16px;cursor:pointer}.button.primary{background:var(--primary);color:white;border-color:var(--primary)}.button:hover:not(:disabled){background:var(--sage-light)}.button.primary:hover:not(:disabled){background:var(--primary-hover)}.button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ab69f;outline-offset:2px}.alert{padding:12px 14px;border-radius:6px;margin-top:18px;background:var(--sage-light);color:var(--primary);overflow-wrap:anywhere}.alert.success{background:var(--success-bg);color:var(--success-text)}.alert.error{background:var(--error-bg);color:var(--error-text)}[hidden]{display:none!important}.foot{padding-top:17px;border-top:1px solid var(--border)}.small{font-size:12px}.icon{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:5px}@media(max-width:560px){header{padding:18px 19px}main{padding:24px 15px 35px}.card{padding:19px}.connection{align-items:flex-start;flex-direction:column}.period{width:100%}.foot .primary{width:100%}.row.spread{align-items:stretch}.field textarea{min-height:210px}}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:var(--sidebar);color:white;padding:21px max(24px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}header strong{font:700 26px/1 Georgia,serif;letter-spacing:.7px}header span{font-size:12px;color:#c6d9cf}main{max-width:1168px;margin:0 auto;padding:33px 24px 48px}h1{font:normal clamp(30px,4vw,43px)/1.15 Georgia,serif;margin:5px 0 8px}h2{font-size:20px;line-height:1.3;margin:0}h3{font-size:18px;line-height:1.3;margin:0}p{margin:0}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--accent);text-transform:uppercase}.muted{color:var(--muted)}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:25px;margin-top:20px}.connection{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px}.connection div{min-width:0;overflow-wrap:anywhere}.connection strong{font-size:14px}.connection p{font-size:13px;margin-top:3px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:13px;font-weight:650}.field input,.field textarea{width:100%;min-width:0;border:1px solid #d7e1d8;background:#fff;border-radius:6px;color:var(--text);padding:10px 12px;font:inherit}.field textarea{min-height:175px;line-height:1.6;resize:vertical}.field input[type=month]{min-height:45px}.period{width:220px}.toolbar{display:flex;align-items:end;gap:14px;flex-wrap:wrap}.spacer{flex:1}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row.spread{justify-content:space-between}.button{font:600 14px/1.25 Inter,"Segoe UI",Arial,sans-serif;color:var(--primary);border:1px solid #dce5dd;border-radius:6px;background:#fff;min-height:43px;padding:10px 16px;cursor:pointer;white-space:nowrap}.button.primary{background:var(--primary);color:white;border-color:var(--primary)}.button:hover:not(:disabled){background:var(--sage-light)}.button.primary:hover:not(:disabled){background:var(--primary-hover)}.button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ab69f;outline-offset:2px}.alert{padding:12px 14px;border-radius:6px;margin-top:14px;background:var(--sage-light);color:var(--primary);overflow-wrap:anywhere;font-size:13px}.alert.success{background:var(--success-bg);color:var(--success-text)}.alert.error{background:var(--error-bg);color:var(--error-text)}[hidden]{display:none!important}.status{display:inline-flex;align-items:center;white-space:nowrap;padding:5px 9px;border-radius:5px;font-size:12px;font-weight:650;background:var(--sage-light);color:var(--primary)}.status.warn{background:var(--warning-bg);color:var(--warning-text)}.status.good{background:var(--success-bg);color:var(--success-text)}.status.error{background:var(--error-bg);color:var(--error-text)}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:23px;padding-top:22px;border-top:1px solid var(--border);gap:16px}.metric{border-right:1px solid var(--border);padding-right:14px}.metric:last-child{border:0;padding-right:0}.metric span{color:var(--muted);font-size:12px;font-weight:600;display:block}.metric b{display:block;font:normal 27px/1.25 Georgia,serif;margin-top:5px}.progress{height:5px;background:var(--border);border-radius:9px;margin-top:9px;overflow:hidden}.progress div{height:100%;background:var(--accent);width:0;transition:width .2s}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.request{margin-top:0;display:flex;flex-direction:column;gap:16px}.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.preview{display:grid;gap:14px;background:#fbfcfa;border:1px solid var(--border);padding:15px;border-radius:8px}.foot{padding-top:14px;border-top:1px solid var(--border);margin-top:auto}.small{font-size:12px}.note{margin-top:16px;font-size:12px;color:var(--muted)}.sent-details{font-size:12px;color:var(--success-text);overflow-wrap:anywhere}.button.send{min-width:116px}
+@media(max-width:820px){main{padding:27px 20px 40px}.grid{grid-template-columns:1fr}.heading{flex-wrap:wrap}.request{padding:22px}.summary{gap:10px}.metric{padding-right:8px}.metric b{font-size:23px}}
+@media(max-width:560px){header{padding:18px 19px}main{padding:24px 15px 35px}.card{padding:18px}.connection{align-items:flex-start;flex-direction:column}.period{width:100%}.section-head{flex-wrap:wrap}.summary{gap:8px}.metric b{font-size:20px}.metric span{font-size:11px}.toolbar{gap:9px}.button{white-space:normal;padding:10px 13px}.request .foot .primary{flex:1}.heading .button{width:100%}}
 </style>
 </head>
 <body>
 <header><strong>GATP</strong><span>Solutions · Accounting tools</span></header>
 <main>
-<h1>Monthly statement request</h1><p class="muted">Send an individual statement request directly through Gmail.</p>
+<div class="heading"><div><div class="eyebrow">Accounting operations</div><h1>Monthly statement requests</h1><p class="muted">Prepare and send statement-request emails for both entities.</p></div><button class="button" type="button" id="calendar">Add monthly reminder</button></div>
+<section class="card" aria-label="Statement period">
+<div class="toolbar"><div class="field period"><label for="period">Statement month</label><input id="period" type="month"></div><button class="button" id="previous" type="button">Use previous month</button><div class="spacer"></div><span class="status" id="dueStatus">—</span></div>
+<div class="summary"><div class="metric"><span>Request due date</span><b id="dueDate">—</b></div><div class="metric"><span>Emails to send</span><b id="pending">2</b></div><div class="metric"><span>Marked sent</span><b id="sentCount">0 / 2</b><div class="progress" role="progressbar" aria-label="Requests sent" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" id="progress"><div id="progressFill"></div></div></div></div>
+</section>
 <section class="card connection" aria-label="Gmail connection">
 <div><strong>Gmail connection</strong><p class="muted" id="connection" role="status">Checking Gmail connection…</p></div>
-<div class="row"><button type="button" class="button" id="connect" disabled>Connect Gmail</button><button type="button" class="button" id="logout" hidden>Sign out</button></div>
+<div class="row"><button type="button" class="button" id="connect" disabled>Connect Gmail</button><button type="button" class="button" id="logout" hidden>Sign out</button><button type="button" class="button" id="refresh">Refresh status</button></div>
 </section>
-<form class="card" id="compose" novalidate>
-<div class="field period"><label for="period">Statement month</label><input id="period" type="month"></div>
-<div class="field"><label for="recipient">To</label><input id="recipient" type="text" inputmode="email" autocomplete="email" value="avtar.s@gatpsolutions.com" placeholder="Recipient email address"></div>
-<div class="field"><label for="subject">Subject</label><input id="subject" type="text"></div>
-<div class="field"><label for="body">Message</label><textarea id="body" rows="8"></textarea></div>
-<div class="row spread foot"><button type="button" class="button" id="reset">Restore monthly message</button><button type="submit" id="send" class="button primary" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>Send Email</button></div>
-<div role="status" class="alert" id="message" hidden></div>
+<div class="alert" id="globalMessage" role="status" hidden></div>
+<div class="section-head"><h2>Email drafts</h2><span class="muted" id="periodLabel"></span></div>
+<div class="grid">
+<form class="card request" id="compose-7" novalidate>
+<div class="card-top"><h3>ADI 7</h3><span class="status" id="status-7">Not sent</span></div>
+<div class="field"><label for="recipient-7">To</label><input id="recipient-7" type="text" inputmode="email" autocomplete="email" value="avtar.s@gatpsolutions.com" placeholder="Recipient email address"></div>
+<div class="preview"><div class="field"><label for="subject-7">Subject</label><input id="subject-7" type="text"></div><div class="field"><label for="body-7">Message</label><textarea id="body-7" rows="7"></textarea></div></div>
+<div class="sent-details" id="last-7" hidden></div>
+<div class="row spread foot"><button class="button" type="button" id="reset-7">Reset draft</button><button type="submit" class="button primary send" id="send-7" disabled>Send Email</button></div>
+<div role="status" class="alert" id="message-7" hidden></div>
 </form>
+<form class="card request" id="compose-9" novalidate>
+<div class="card-top"><h3>ADI 9</h3><span class="status" id="status-9">Not sent</span></div>
+<div class="field"><label for="recipient-9">To</label><input id="recipient-9" type="text" inputmode="email" autocomplete="email" value="avtar.s@gatpsolutions.com" placeholder="Recipient email address"></div>
+<div class="preview"><div class="field"><label for="subject-9">Subject</label><input id="subject-9" type="text"></div><div class="field"><label for="body-9">Message</label><textarea id="body-9" rows="7"></textarea></div></div>
+<div class="sent-details" id="last-9" hidden></div>
+<div class="row spread foot"><button class="button" type="button" id="reset-9">Reset draft</button><button type="submit" class="button primary send" id="send-9" disabled>Send Email</button></div>
+<div role="status" class="alert" id="message-9" hidden></div>
+</form>
+</div>
+<p class="note" id="storageNote">Sent status is tracked in this browser for the selected month and connected Gmail account. Each Send Email click sends an individual message; repeat clicks can send again. The monthly reminder does not send automatically.</p>
 </main>
 <script>
 "use strict";
-const $=id=>document.getElementById(id);
-let connected=false,busy=false;
-const now=new Date();now.setDate(1);now.setMonth(now.getMonth()-1);$("period").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
-function restore(){const p=$("period").value;if(!/^\d{4}-\d{2}$/.test(p))return;const [y,m]=p.split("-").map(Number),label=new Date(y,m-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});$("subject").value=label+" Statement Request";$("body").value="Hi,\n\nCould you please provide the statement for "+label+"?\n\nThank you,\nAccounting Team"}
-function show(text,type=""){const n=$("message");n.textContent=text;n.className="alert "+type;n.hidden=false}
+const $=id=>document.getElementById(id), ids=["7","9"], defaultRecipient="avtar.s@gatpsolutions.com";
+const STORE="gatp.statement.requests.dual.v1";
+let connected=false,sender="",busy=new Set(),period="",drafts={},storageOK=true,saved={recipients:{},sent:{}};
+try{const v=JSON.parse(localStorage.getItem(STORE)||"null");if(v&&typeof v==="object")saved={recipients:v.recipients||{},sent:v.sent||{}}}catch{storageOK=false}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(saved));storageOK=true}catch{storageOK=false;$("storageNote").textContent="Browser storage is unavailable. Sent status and recipient edits are available only while this page stays open."}}
+function key(id,p=period,account=sender){return account+"|"+p+"|"+id}
+function monthKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function previous(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return monthKey(d)}
+function monthDate(p){const [y,m]=p.split("-").map(Number);const d=new Date(0);d.setFullYear(y,m-1,1);d.setHours(0,0,0,0);return d}
+function validMonth(p){return /^\d{4}-(0[1-9]|1[0-2])$/.test(p)&&p.slice(0,4)!=="0000"}
+const fmtMonth=d=>d.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+const fmtDate=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+function template(id){const m=fmtMonth(monthDate(period));return {subject:"ADI "+id+" - "+m+" Statement Request",body:"Hi,\n\nCould you please provide the statement for "+m+" for ADI "+id+"?\n\nThank you,\nAccounting Team"}}
+function restore(id){const d=template(id);$("subject-"+id).value=d.subject;$("body-"+id).value=d.body;drafts[period+"|"+id]=d}
+function loadDraft(id){const d=drafts[period+"|"+id]||template(id);$("subject-"+id).value=d.subject;$("body-"+id).value=d.body}
+function show(text,type="",id=""){const n=$(id?"message-"+id:"globalMessage");n.textContent=text;n.className="alert "+type;n.hidden=false}
 async function api(path,data){const r=await fetch(path,data===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error||"Request failed.");e.status=r.status;throw e}return j}
-function sendState(){const b=$("send");b.disabled=!connected||busy;b.textContent=busy?"Sending…":"Send Email"}
-async function status(){try{const s=await api("/api/status");connected=s.connected;$("connect").disabled=!s.configured;$("connect").hidden=connected;$("logout").hidden=!connected;$("connection").textContent=connected?"Connected as "+s.sender:s.configured?"Connect "+(s.expectedSender||"your Google account")+" once to send emails.":"Gmail credentials are not configured in Vercel."}catch(e){connected=false;$("connection").textContent="Unable to connect to the application backend.";$("connect").disabled=true}sendState()}
+function sentRecord(id){return sender?saved.sent[key(id)]:null}
+function updateUI(){
+ const month=monthDate(period),due=new Date(month);due.setMonth(due.getMonth()+1);const today=new Date();today.setHours(0,0,0,0);
+ let count=0;
+ for(const id of ids){
+  const record=sentRecord(id),sending=busy.has(id),badge=$("status-"+id),last=$("last-"+id),button=$("send-"+id);
+  if(record)count++;
+  badge.textContent=sending?"Sending…":record?"Sent":"Not sent";badge.className="status "+(record&&!sending?"good":"");
+  last.hidden=!record;last.textContent=record?"Last sent to "+record.to+" on "+fmtDate(new Date(record.at)):"";
+  button.disabled=!connected||sending;button.textContent=sending?"Sending…":"Send Email";
+  $("reset-"+id).disabled=sending;
+ }
+ $("periodLabel").textContent=fmtMonth(month);$("dueDate").textContent=fmtDate(due);$("pending").textContent=2-count;$("sentCount").textContent=count+" / 2";$("progressFill").style.width=(count*50)+"%";$("progress").setAttribute("aria-valuenow",count);
+ const s=$("dueStatus");s.textContent=count===2?"All requests sent":today.getTime()===due.getTime()?"Due today":today>due?"Past due":"Upcoming";s.className="status "+(count===2?"good":today>=due?"warn":"");
+ $("period").disabled=busy.size>0;$("previous").disabled=busy.size>0;$("logout").disabled=busy.size>0;$("refresh").disabled=busy.size>0;
+}
+function setPeriod(p){if(!validMonth(p)){$("period").value=period;return}period=p;$("period").value=p;for(const id of ids){loadDraft(id);$("message-"+id).hidden=true}updateUI()}
+async function status(){
+ try{const s=await api("/api/status");connected=!!s.connected;sender=connected?String(s.sender||""):"";$("connect").disabled=!s.configured;$("connect").hidden=connected;$("logout").hidden=!connected;$("connection").textContent=connected?"Connected as "+s.sender:s.configured?"Connect "+(s.expectedSender||"your Google account")+" once to send emails.":"Gmail credentials are not configured in Vercel."}
+ catch(e){connected=false;sender="";$("connection").textContent="Unable to connect to the application backend.";$("connect").disabled=true;$("connect").hidden=false;$("logout").hidden=true}updateUI()
+}
 $("connect").addEventListener("click",async()=>{try{$("connect").disabled=true;const r=await api("/api/auth/login",{});window.location.assign(r.url)}catch(e){show(e.message,"error");$("connect").disabled=false}});
 $("logout").addEventListener("click",async()=>{try{await api("/api/auth/logout",{});await status();show("Signed out.")}catch(e){show(e.message,"error")}});
-$("compose").addEventListener("submit",async e=>{e.preventDefault();if(!connected||busy)return;busy=true;sendState();$("message").hidden=true;try{const to=$("recipient").value.trim();const r=await api("/api/send",{to,subject:$("subject").value,body:$("body").value});if(!r.sent||!r.id)throw Error("Gmail did not confirm delivery to its sending service. Check Sent before retrying.");show("Email sent to "+to+".","success")}catch(e){show(e.message,"error");if(e.status===401){connected=false;$("connect").hidden=false;$("connect").disabled=false;$("logout").hidden=false;$("connection").textContent="Gmail authorization expired. Reconnect Gmail."}}finally{busy=false;sendState()}});
-$("period").addEventListener("change",restore);$("reset").addEventListener("click",restore);restore();status();
+$("refresh").addEventListener("click",status);
+async function send(id){
+ if(!connected||busy.has(id))return;
+ const to=$("recipient-"+id).value.trim(),subject=$("subject-"+id).value,body=$("body-"+id).value,recordKey=key(id);
+ busy.add(id);$("message-"+id).hidden=true;updateUI();
+ try{const r=await api("/api/send",{to,subject,body});if(!r.sent||!r.id)throw Error("Gmail did not confirm the send. Check Gmail Sent before retrying.");saved.sent[recordKey]={at:new Date().toISOString(),to};persist();show("Email sent to "+to+".","success",id)}
+ catch(e){show(e.message,"error",id);if(e.status===401){connected=false;$("connect").hidden=false;$("connect").disabled=false;$("logout").hidden=false;$("connection").textContent="Gmail authorization expired. Reconnect Gmail."}}
+ finally{busy.delete(id);updateUI()}
+}
+for(const id of ids){
+ $("recipient-"+id).value=saved.recipients[id]??defaultRecipient;
+ $("recipient-"+id).addEventListener("input",()=>{saved.recipients[id]=$("recipient-"+id).value;persist()});
+ for(const field of ["subject","body"])$(field+"-"+id).addEventListener("input",()=>{drafts[period+"|"+id]={subject:$("subject-"+id).value,body:$("body-"+id).value}});
+ $("reset-"+id).addEventListener("click",()=>{restore(id);$("message-"+id).hidden=true});
+ $("compose-"+id).addEventListener("submit",e=>{e.preventDefault();send(id)});
+}
+$("period").addEventListener("change",()=>setPeriod($("period").value));$("previous").addEventListener("click",()=>setPeriod(previous()));
+$("calendar").addEventListener("click",()=>{
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1);if(now.getDate()>1)start.setMonth(start.getMonth()+1);
+ const startDate=monthKey(start).replace("-","")+"01",stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//GATP//Statement Requests//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:gatp-monthly-statement-requests@local","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+startDate,"RRULE:FREQ=MONTHLY;BYMONTHDAY=1","SUMMARY:Send monthly statement request emails","DESCRIPTION:Open the GATP statement requests app and send both emails.","BEGIN:VALARM","TRIGGER:-PT0M","ACTION:DISPLAY","DESCRIPTION:Send monthly statement requests","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
+ const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="GATP_Monthly_Statement_Reminder.ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);show("Monthly reminder downloaded. Import it into your calendar.")
+});
+setPeriod(previous());status();
+if(!storageOK)$("storageNote").textContent="Browser storage is unavailable. Sent status and recipient edits are available only while this page stays open.";
 const auth=new URLSearchParams(location.search).get("auth");
 if(auth){const messages={success:"Gmail connected.",cancel:"Authorization cancelled.",invalid:"Authorization expired. Try connecting again.",wrong:"Select the configured Gmail sender account.",token:"Google did not return a refresh token. Connect and grant consent again.",config:"Configure the required Vercel variables.",failed:"Gmail authorization failed. Check Google Cloud consent, credentials and callback URL."};show(messages[auth]||"Authorization finished.",auth==="success"?"success":"error");history.replaceState(null,"",location.pathname)}
 </script>
